@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#102a43">
 <title>MY BULK SMS</title>
 <style>
-:root{--bg:#f3f6fa;--panel:#fff;--ink:#172b4d;--muted:#63748b;--line:#dce4ee;--brand:#1264d8;--brand2:#0b4eae;--good:#087443;--bad:#b42318;--shadow:0 8px 24px #102a4310}
+:root{--bg:#f3f6fa;--panel:#fff;--ink:#172b4d;--muted:#63748b;--line:#dce4ee;--brand:#1264d8;--good:#087443;--bad:#b42318;--shadow:0 8px 24px #102a4310}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 header{background:linear-gradient(135deg,#102a43,#1264d8);color:white;padding:22px 17px 18px;position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:24px}
@@ -20,7 +20,8 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
 input,select,textarea{width:100%;border:1px solid #cbd6e2;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #1264d81a}
 textarea{min-height:118px;resize:vertical}
-.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}.btn{border:0;border-radius:11px;padding:11px 14px;font:700 14px system-ui;cursor:pointer;background:var(--brand);color:white}.btn:active{transform:scale(.99)}.btn.secondary{background:#eaf1fb;color:#174d91}.btn.danger{background:#fff0ef;color:var(--bad)}.btn.small{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.btn{border:0;border-radius:11px;padding:11px 14px;font:700 14px system-ui;cursor:pointer;background:var(--brand);color:white}.btn:active{transform:scale(.99)}.btn.secondary{background:#eaf1fb;color:#174d91}.btn.danger{background:#fff0ef;color:var(--bad)}.btn.small{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
 .note{background:#fff8e6;border:1px solid #f3d48a;color:#684b08;padding:10px 12px;border-radius:11px;font-size:12px;margin:10px 0}
 .info{font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f6fd;border-radius:12px;padding:12px}.stat b{font-size:21px;display:block}.stat span{font-size:11px;color:var(--muted)}
 .contact{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.contact:last-child{border:0}.contact input[type=checkbox]{width:18px;height:18px;flex:0 0 18px}.contact .details{flex:1;min-width:0}.contact strong{display:block;font-size:14px}.contact small{color:var(--muted);overflow-wrap:anywhere}.pill{display:inline-block;background:#eaf1fb;color:#174d91;border-radius:20px;padding:3px 8px;font-size:11px}
@@ -28,165 +29,113 @@ textarea{min-height:118px;resize:vertical}
 .empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102a43;color:white;padding:11px 15px;border-radius:12px;max-width:90%;display:none;z-index:20;box-shadow:var(--shadow);font-size:13px}
+.authstatus{font-size:12px;padding:9px 10px;border-radius:10px;background:#f1f6fd;margin:8px 0;color:#174d91;overflow-wrap:anywhere}
 @media(min-width:600px){main{padding-top:20px}.tabs{grid-template-columns:repeat(4,1fr)}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header>
- <div class="brand"><div class="logo">✉</div><div><h1>MY BULK SMS</h1><p>Tuma ujumbe kwa wateja, kikundi au watu binafsi</p></div></div>
-</header>
+<header><div class="brand"><div class="logo">✉</div><div><h1>MY BULK SMS</h1><p>Tuma ujumbe kwa wateja, kikundi au watu binafsi</p></div></div></header>
 <main>
+ <section class="card" id="accountCard">
+  <h2>Akaunti na hifadhi ya mtandaoni</h2>
+  <div id="authStatus" class="authstatus">Hujaingia. Ingia au jisajili ili kuhifadhi mawasiliano na historia kwenye akaunti yako.</div>
+  <div id="authForms">
+   <label for="email">Barua pepe</label><input id="email" type="email" autocomplete="email" placeholder="mfano@gmail.com">
+   <label for="password">Nenosiri</label><input id="password" type="password" autocomplete="current-password" placeholder="Weka nenosiri">
+   <div class="actions">
+    <button class="btn" id="signInBtn" type="button">Ingia</button>
+    <button class="btn secondary" id="signUpBtn" type="button">Jisajili</button>
+   </div>
+   <p class="info">Tumia barua pepe yako na nenosiri lako. Usimpe mtu mwingine nenosiri lako.</p>
+  </div>
+  <div id="signedInControls" style="display:none">
+   <div class="actions"><button class="btn secondary" id="syncBtn" type="button">Sawazisha sasa</button><button class="btn danger" id="signOutBtn" type="button">Toka kwenye akaunti</button></div>
+  </div>
+ </section>
  <nav class="tabs">
-  <button class="tab active" data-tab="home">Mwanzo</button>
-  <button class="tab" data-tab="contacts">Namba</button>
-  <button class="tab" data-tab="compose">Ujumbe</button>
-  <button class="tab" data-tab="history">Historia</button>
+  <button class="tab active" data-tab="home">Mwanzo</button><button class="tab" data-tab="contacts">Namba</button><button class="tab" data-tab="compose">Ujumbe</button><button class="tab" data-tab="history">Historia</button>
  </nav>
-
  <section id="home" class="panel active">
-  <div class="card">
-   <h2>Karibu MY BULK SMS</h2>
-   <div class="stats">
-    <div class="stat"><b id="totalContacts">0</b><span>Jumla ya namba</span></div>
-    <div class="stat"><b id="selectedContacts">0</b><span>Zilizochaguliwa</span></div>
-    <div class="stat"><b id="totalHistory">0</b><span>Historia</span></div>
-   </div>
-   <div class="actions">
-    <button class="btn" onclick="showTab('contacts')">Ongeza namba</button>
-    <button class="btn secondary" onclick="showTab('compose')">Andika SMS</button>
-   </div>
-  </div>
-  <div class="card">
-   <h2>Jinsi ya kutumia</h2>
-   <p>1. Ongeza namba au ingiza faili la CSV.</p>
-   <p>2. Chagua watu unaotaka kuwatumia ujumbe.</p>
-   <p>3. Andika ujumbe na utumie alama za kubadilisha jina.</p>
-   <p>4. Bonyeza tuma. Simu itafungua programu ya SMS ili uthibitishe kutuma.</p>
-   <div class="note"><b>Muhimu:</b> Programu hii haifanyi utumaji wa siri. Android itafungua SMS na utahitaji kuthibitisha kutuma. Ujumbe mwingi unaweza kuhitaji kufunguliwa mmoja baada ya mwingine.</div>
-  </div>
-  <div class="card">
-   <h2>Mipangilio ya SIM</h2>
-   <label for="simChoice">SIM unayopendelea</label>
-   <select id="simChoice">
-    <option value="ask">Niulize kila mara / chaguo la simu</option>
-    <option value="sim1">SIM 1 – Vodacom</option>
-    <option value="sim2">SIM 2 – Halotel</option>
-   </select>
-   <p class="info">Chaguo hili ni kumbukumbu ya upendeleo tu. Kiungo cha SMS cha ukurasa wa wavuti hakiwezi kulazimisha Android kutumia SIM maalumu. Chagua SIM ndani ya programu ya SMS ikiwa simu yako itauliza.</p>
-  </div>
-  <div class="card">
-   <h2>Hifadhi nakala</h2>
-   <div class="actions">
-    <button class="btn secondary" onclick="backupData()">Pakua nakala (JSON)</button>
-    <button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Rejesha nakala</button>
-    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
-   </div>
-  </div>
+  <div class="card"><h2>Karibu MY BULK SMS</h2><div class="stats">
+   <div class="stat"><b id="totalContacts">0</b><span>Jumla ya namba</span></div><div class="stat"><b id="selectedContacts">0</b><span>Zilizochaguliwa</span></div><div class="stat"><b id="totalHistory">0</b><span>Historia</span></div>
+  </div><div class="actions"><button class="btn" onclick="showTab('contacts')">Ongeza namba</button><button class="btn secondary" onclick="showTab('compose')">Andika SMS</button></div></div>
+  <div class="card"><h2>Jinsi ya kutumia</h2><p>1. Ongeza namba au ingiza faili la CSV/TXT.</p><p>2. Chagua watu unaotaka kuwatumia ujumbe.</p><p>3. Andika ujumbe na utumie alama za kubadilisha jina.</p><p>4. Bonyeza tuma. Simu itafungua programu ya SMS ili uthibitishe kutuma.</p><div class="note"><b>Muhimu:</b> Toleo hili la wavuti hufungua programu ya SMS ya simu. Android itahitaji uthibitishe kutuma; ukurasa huu hauwezi kuthibitisha kuwa SMS imetumwa au imefika.</div></div>
+  <div class="card"><h2>Mipangilio ya SIM</h2><label for="simChoice">SIM unayopendelea</label><select id="simChoice"><option value="ask">Niulize kila mara / chaguo la simu</option><option value="sim1">SIM 1 – Vodacom</option><option value="sim2">SIM 2 – Halotel</option></select><p class="info">Chaguo hili ni kumbukumbu ya upendeleo tu. Kiungo cha SMS cha ukurasa wa wavuti hakiwezi kulazimisha Android kutumia SIM maalumu. Chagua SIM ndani ya programu ya SMS ikiwa simu yako itauliza.</p></div>
+  <div class="card"><h2>Hifadhi nakala</h2><div class="actions"><button class="btn secondary" onclick="backupData()">Pakua nakala (JSON)</button><button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Rejesha nakala</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div></div>
  </section>
-
  <section id="contacts" class="panel">
-  <div class="card">
-   <h2>Ongeza mtu</h2>
-   <label for="personName">Jina</label><input id="personName" placeholder="Mfano: Asha Juma">
-   <label for="personPhone">Namba ya simu</label><input id="personPhone" inputmode="tel" placeholder="Mfano: 0755123456">
-   <label for="personGroup">Kundi</label><input id="personGroup" placeholder="Mfano: Wateja, Shule, Kikundi" value="Wengine">
-   <button class="btn" style="width:100%;margin-top:12px" onclick="addContact()">Hifadhi namba</button>
-  </div>
-  <div class="card">
-   <h2>Ingiza namba kutoka CSV</h2>
-   <p class="info">Faili liwe na safu za Jina, Namba, Kundi. Unaweza pia kuchagua faili la .txt lenye namba moja kwa kila mstari.</p>
-   <input type="file" id="importFile" accept=".csv,.txt,text/csv,text/plain">
-   <div class="actions"><button class="btn secondary" onclick="downloadTemplate()">Pakua mfano wa CSV</button></div>
-  </div>
-  <div class="card">
-   <div class="row"><h2 style="margin:0">Orodha ya namba</h2><span class="pill" id="contactCount">0</span></div>
-   <label for="searchContacts">Tafuta jina au namba</label><input id="searchContacts" placeholder="Andika kutafuta...">
-   <label for="groupFilter">Chuja kwa kundi</label><select id="groupFilter"><option value="">Makundi yote</option></select>
-   <div class="actions">
-    <button class="btn secondary small" onclick="selectVisible(true)">Chagua zinazoonekana</button>
-    <button class="btn secondary small" onclick="selectVisible(false)">Ondoa chaguo</button>
-    <button class="btn danger small" onclick="deleteSelected()">Futa zilizochaguliwa</button>
-   </div>
-   <div id="contactList"></div>
-  </div>
+  <div class="card"><h2>Ongeza mtu</h2><label for="personName">Jina</label><input id="personName" placeholder="Mfano: Asha Juma"><label for="personPhone">Namba ya simu</label><input id="personPhone" inputmode="tel" placeholder="Mfano: 0755123456"><label for="personGroup">Kundi</label><input id="personGroup" placeholder="Mfano: Wateja, Shule, Kikundi" value="Wengine"><button class="btn" style="width:100%;margin-top:12px" onclick="addContact()">Hifadhi namba</button></div>
+  <div class="card"><h2>Ingiza namba kutoka CSV/TXT</h2><p class="info">Faili liwe na safu za Jina, Namba, Kundi. Faili la .txt linaweza kuwa na namba moja kwa kila mstari.</p><input type="file" id="importFile" accept=".csv,.txt,text/csv,text/plain"><div class="actions"><button class="btn secondary" onclick="downloadTemplate()">Pakua mfano wa CSV</button></div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Orodha ya namba</h2><span class="pill" id="contactCount">0</span></div><label for="searchContacts">Tafuta jina au namba</label><input id="searchContacts" placeholder="Andika kutafuta..."><label for="groupFilter">Chuja kwa kundi</label><select id="groupFilter"><option value="">Makundi yote</option></select><div class="actions"><button class="btn secondary small" onclick="selectVisible(true)">Chagua zinazoonekana</button><button class="btn secondary small" onclick="selectVisible(false)">Ondoa chaguo</button><button class="btn danger small" onclick="deleteSelected()">Futa zilizochaguliwa</button></div><div id="contactList"></div></div>
  </section>
-
  <section id="compose" class="panel">
-  <div class="card">
-   <h2>Andika ujumbe</h2>
-   <p class="info">Wapokeaji waliochaguliwa: <b id="composeCount">0</b>. Nenda sehemu ya Namba kuchagua watu.</p>
-   <label for="messageText">Ujumbe wako</label>
-   <textarea id="messageText" placeholder="Habari {Jina}, tunakukumbusha kuhusu..."></textarea>
-   <p class="info">Alama zinazopatikana: <b>{Jina}</b>, <b>{Namba}</b>, <b>{Taarifa1}</b>, <b>{Taarifa2}</b>.</p>
-   <label for="extra1">Taarifa1 (hiari)</label><input id="extra1" placeholder="Mfano: tarehe 15 Desemba">
-   <label for="extra2">Taarifa2 (hiari)</label><input id="extra2" placeholder="Mfano: Shilingi 10,000">
-   <div class="note">Ujumbe wa SMS unaweza kugawanyika katika SMS zaidi ya moja kulingana na urefu na alama unazotumia.</div>
-   <div class="actions">
-    <button class="btn secondary" onclick="previewMessage()">Angalia mfano</button>
-    <button class="btn" onclick="startSending()">Anza kutuma</button>
-   </div>
-   <div id="previewBox" class="note" style="display:none;white-space:pre-wrap"></div>
-  </div>
-  <div class="card" id="sendCard" style="display:none">
-   <h2>Orodha ya kutuma</h2>
-   <p class="info">Fungua SMS kwa mpokeaji mmoja mmoja. Baada ya kurudi hapa, bonyeza inayofuata.</p>
-   <div id="sendProgress" class="info"></div>
-   <div class="actions">
-    <button class="btn" id="openNextBtn" onclick="openNext()">Fungua SMS inayofuata</button>
-    <button class="btn secondary" onclick="stopSending()">Sitisha</button>
-   </div>
-  </div>
+  <div class="card"><h2>Andika ujumbe</h2><p class="info">Wapokeaji waliochaguliwa: <b id="composeCount">0</b>. Nenda sehemu ya Namba kuchagua watu.</p><label for="messageText">Ujumbe wako</label><textarea id="messageText" placeholder="Habari {Jina}, tunakukumbusha kuhusu..."></textarea><p class="info">Alama zinazopatikana: <b>{Jina}</b>, <b>{Namba}</b>, <b>{Taarifa1}</b>, <b>{Taarifa2}</b>.</p><label for="extra1">Taarifa1 (hiari)</label><input id="extra1" placeholder="Mfano: tarehe 15 Desemba"><label for="extra2">Taarifa2 (hiari)</label><input id="extra2" placeholder="Mfano: Shilingi 10,000"><div class="note">Ujumbe unaweza kugawanyika katika SMS zaidi ya moja kulingana na urefu wake.</div><div class="actions"><button class="btn secondary" onclick="previewMessage()">Angalia mfano</button><button class="btn" onclick="startSending()">Anza kutuma</button></div><div id="previewBox" class="note" style="display:none;white-space:pre-wrap"></div></div>
+  <div class="card" id="sendCard" style="display:none"><h2>Orodha ya kutuma</h2><p class="info">Fungua SMS kwa mpokeaji mmoja mmoja. Baada ya kurudi hapa, bonyeza inayofuata.</p><div id="sendProgress" class="info"></div><div class="actions"><button class="btn" id="openNextBtn" onclick="openNext()">Fungua SMS inayofuata</button><button class="btn secondary" onclick="stopSending()">Sitisha</button></div></div>
  </section>
-
- <section id="history" class="panel">
-  <div class="card">
-   <div class="row"><h2 style="margin:0">Historia ya maandalizi</h2><span class="pill" id="historyCount">0</span></div>
-   <p class="info">Historia hii inaonyesha SMS zilizofunguliwa kuandaliwa. Haithibitishi kuwa ujumbe umefika kwa mpokeaji.</p>
-   <div class="actions"><button class="btn secondary" onclick="exportHistory()">Pakua historia CSV</button><button class="btn danger" onclick="clearHistory()">Futa historia</button></div>
-   <div id="historyList"></div>
-  </div>
- </section>
- <footer>MY BULK SMS • Taarifa zako zinahifadhiwa kwenye kifaa hiki kwa kutumia hifadhi ya kivinjari.</footer>
-</main>
-<div id="toast"></div>
+ <section id="history" class="panel"><div class="card"><div class="row"><h2 style="margin:0">Historia ya maandalizi</h2><span class="pill" id="historyCount">0</span></div><p class="info">Historia hii inaonyesha SMS zilizofunguliwa kuandaliwa. Haithibitishi kuwa ujumbe umetumwa au umefika kwa mpokeaji.</p><div class="actions"><button class="btn secondary" onclick="exportHistory()">Pakua historia CSV</button><button class="btn danger" onclick="clearHistory()">Futa historia</button></div><div id="historyList"></div></div></section>
+ <footer>MY BULK SMS • Data ya kifaa huhifadhiwa kwenye kivinjari; data ya akaunti husawazishwa na Supabase.</footer>
+</main><div id="toast"></div>
 <script>
 "use strict";
+const SUPABASE_URL="https://ickbziwyksrqrwekqlnn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_qVAnmJLyfaQAZ-AIlDEuKg_yvSSD22r";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const KEY="my_bulk_sms_v1";
-let contacts=[],historyItems=[],selected=new Set(),queue=[],queueIndex=0;
+let contacts=[],historyItems=[],selected=new Set(),queue=[],queueIndex=0,currentUser=null,syncBusy=false;
 const $=id=>document.getElementById(id);
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");contacts=Array.isArray(d.contacts)?d.contacts:[];historyItems=Array.isArray(d.history)?d.history:[];$("simChoice").value=d.sim||"ask"}catch(e){contacts=[];historyItems=[]}}
 function save(){localStorage.setItem(KEY,JSON.stringify({contacts,history:historyItems,sim:$("simChoice").value}))}
-function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",2600)}
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",2800)}
 function showTab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="compose")$("composeCount").textContent=selected.size;render()}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("simChoice").addEventListener("change",save);
 function cleanPhone(v){let s=String(v||"").trim().replace(/[^\d+]/g,"");if(s.startsWith("+"))s=s.slice(1);if(s.startsWith("0")&&s.length===10)s="255"+s.slice(1);if(s.startsWith("00"))s=s.slice(2);return s}
 function validPhone(v){return /^255\d{9}$/.test(cleanPhone(v))}
-function addContact(){const name=$("personName").value.trim(),phone=cleanPhone($("personPhone").value),group=$("personGroup").value.trim()||"Wengine";if(!name||!phone){toast("Jaza jina na namba.");return}if(!validPhone(phone)){toast("Namba si sahihi. Tumia 07XXXXXXXX au 2557XXXXXXXX.");return}if(contacts.some(c=>c.phone===phone)){toast("Namba hii tayari ipo.");return}contacts.push({id:Date.now()+"_"+Math.random().toString(16).slice(2),name,phone,group});save();$("personName").value="";$("personPhone").value="";render();toast("Namba imehifadhiwa.")}
+function makeId(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(16).slice(2))}
+function addContact(){const name=$("personName").value.trim(),phone=cleanPhone($("personPhone").value),group=$("personGroup").value.trim()||"Wengine";if(!name||!phone){toast("Jaza jina na namba.");return}if(!validPhone(phone)){toast("Namba si sahihi. Tumia 07XXXXXXXX au 2557XXXXXXXX.");return}if(contacts.some(c=>c.phone===phone)){toast("Namba hii tayari ipo.");return}const c={id:makeId(),name,phone,group};contacts.push(c);save();if(currentUser)cloudUpsertContact(c);$("personName").value="";$("personPhone").value="";render();toast("Namba imehifadhiwa.")}
 function render(){renderContacts();renderHistory();$("totalContacts").textContent=contacts.length;$("selectedContacts").textContent=selected.size;$("totalHistory").textContent=historyItems.length;$("composeCount").textContent=selected.size}
-function renderContacts(){const q=$("searchContacts").value.toLowerCase(),g=$("groupFilter").value;const groups=[...new Set(contacts.map(c=>c.group||"Wengine"))].sort();const old=$("groupFilter").value;$("groupFilter").innerHTML='<option value="">Makundi yote</option>'+groups.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");$("groupFilter").value=groups.includes(old)?old:"";const list=contacts.filter(c=>(!q||(c.name+" "+c.phone).toLowerCase().includes(q))&&(!$("groupFilter").value||c.group===$("groupFilter").value));$("contactCount").textContent=contacts.length;const box=$("contactList");if(!list.length){box.innerHTML='<div class="empty">Hakuna namba zinazoonekana. Ongeza namba hapo juu.</div>';return}box.innerHTML=list.map(c=>`<div class="contact"><input type="checkbox" ${selected.has(c.id)?"checked":""} aria-label="Chagua ${esc(c.name)}" onchange="toggleSelect('${c.id}',this.checked)"><div class="details"><strong>${esc(c.name)}</strong><small>${esc(c.phone)} • ${esc(c.group||"Wengine")}</small></div><button class="btn danger small" onclick="removeContact('${c.id}')">Futa</button></div>`).join("")}
+function renderContacts(){const q=$("searchContacts").value.toLowerCase(),groups=[...new Set(contacts.map(c=>c.group||"Wengine"))].sort(),old=$("groupFilter").value;$("groupFilter").innerHTML='<option value="">Makundi yote</option>'+groups.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");$("groupFilter").value=groups.includes(old)?old:"";const list=contacts.filter(c=>(!q||(c.name+" "+c.phone).toLowerCase().includes(q))&&(!$("groupFilter").value||c.group===$("groupFilter").value));$("contactCount").textContent=contacts.length;const box=$("contactList");if(!list.length){box.innerHTML='<div class="empty">Hakuna namba zinazoonekana. Ongeza namba hapo juu.</div>';return}box.innerHTML=list.map(c=>`<div class="contact"><input type="checkbox" ${selected.has(c.id)?"checked":""} aria-label="Chagua ${esc(c.name)}" onchange="toggleSelect('${esc(c.id)}',this.checked)"><div class="details"><strong>${esc(c.name)}</strong><small>${esc(c.phone)} • ${esc(c.group||"Wengine")}</small></div><button class="btn danger small" onclick="removeContact('${esc(c.id)}')">Futa</button></div>`).join("")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toggleSelect(id,on){if(on)selected.add(id);else selected.delete(id);render()}
 function selectVisible(on){const q=$("searchContacts").value.toLowerCase(),g=$("groupFilter").value;contacts.filter(c=>(!q||(c.name+" "+c.phone).toLowerCase().includes(q))&&(!g||c.group===g)).forEach(c=>on?selected.add(c.id):selected.delete(c.id));render()}
-function removeContact(id){contacts=contacts.filter(c=>c.id!==id);selected.delete(id);save();render();toast("Namba imefutwa.")}
-function deleteSelected(){if(!selected.size){toast("Hakuna namba zilizochaguliwa.");return}if(!confirm("Una uhakika unataka kufuta namba zote zilizochaguliwa?"))return;contacts=contacts.filter(c=>!selected.has(c.id));selected.clear();save();render();toast("Namba zimefutwa.")}
+function removeContact(id){const c=contacts.find(x=>x.id===id);contacts=contacts.filter(c=>c.id!==id);selected.delete(id);save();if(currentUser&&c)cloudDeleteContact(c);render();toast("Namba imefutwa.")}
+function deleteSelected(){if(!selected.size){toast("Hakuna namba zilizochaguliwa.");return}if(!confirm("Una uhakika unataka kufuta namba zote zilizochaguliwa?"))return;const gone=contacts.filter(c=>selected.has(c.id));contacts=contacts.filter(c=>!selected.has(c.id));selected.clear();save();if(currentUser)gone.forEach(cloudDeleteContact);render();toast("Namba zimefutwa.")}
 $("searchContacts").addEventListener("input",renderContacts);$("groupFilter").addEventListener("change",renderContacts);
 function parseCSVLine(line){const out=[];let cur="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){cur+='"';i++}else quoted=!quoted}else if(ch===","&&!quoted){out.push(cur.trim());cur=""}else cur+=ch}out.push(cur.trim());return out}
-$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();let added=0,skipped=0;const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(f.name.toLowerCase().endsWith(".txt")){for(const line of lines){const p=cleanPhone(line);if(validPhone(p)&&!contacts.some(c=>c.phone===p)){contacts.push({id:Date.now()+"_"+Math.random(),name:"Mteja",phone:p,group:"Wengine"});added++}else skipped++}}else{const first=parseCSVLine(lines[0]).map(x=>x.toLowerCase());const hasHeader=first.some(x=>["jina","name","namba","simu","phone","number"].includes(x));const rows=hasHeader?lines.slice(1):lines;const header=hasHeader?first:null;for(const line of rows){const a=parseCSVLine(line);let name,phone,group="Wengine";if(header){const ni=header.findIndex(x=>["jina","name"].includes(x)),pi=header.findIndex(x=>["namba","simu","phone","number"].includes(x)),gi=header.findIndex(x=>["kundi","group"].includes(x));name=a[ni>=0?ni:0]||"Mteja";phone=a[pi>=0?pi:1]||"";group=a[gi>=0?gi:2]||"Wengine"}else{name=a[0]||"Mteja";phone=a[1]||"";group=a[2]||"Wengine"}phone=cleanPhone(phone);if(validPhone(phone)&&!contacts.some(c=>c.phone===phone)){contacts.push({id:Date.now()+"_"+Math.random(),name,phone,group});added++}else skipped++}}save();render();e.target.value="";toast(`Zimeongezwa ${added}; zimeachwa ${skipped}.`)});
-function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();let added=0,skipped=0;const lines=txt.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(f.name.toLowerCase().endsWith(".txt")){for(const line of lines){const p=cleanPhone(line);if(validPhone(p)&&!contacts.some(c=>c.phone===p)){contacts.push({id:makeId(),name:"Mteja",phone:p,group:"Wengine"});added++}else skipped++}}else{const first=parseCSVLine(lines[0]).map(x=>x.toLowerCase()),hasHeader=first.some(x=>["jina","name","namba","simu","phone","number"].includes(x)),rows=hasHeader?lines.slice(1):lines,header=hasHeader?first:null;for(const line of rows){const a=parseCSVLine(line);let name,phone,group="Wengine";if(header){const ni=header.findIndex(x=>["jina","name"].includes(x)),pi=header.findIndex(x=>["namba","simu","phone","number"].includes(x)),gi=header.findIndex(x=>["kundi","group"].includes(x));name=a[ni>=0?ni:0]||"Mteja";phone=a[pi>=0?pi:1]||"";group=a[gi>=0?gi:2]||"Wengine"}else{name=a[0]||"Mteja";phone=a[1]||"";group=a[2]||"Wengine"}phone=cleanPhone(phone);if(validPhone(phone)&&!contacts.some(c=>c.phone===phone)){contacts.push({id:makeId(),name,phone,group});added++}else skipped++}}save();if(currentUser)await syncContactsToCloud();render();e.target.value="";toast(`Zimeongezwa ${added}; zimeachwa ${skipped}.`)});
+function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function downloadTemplate(){downloadFile("mfano_namba.csv","Jina,Namba,Kundi\nAsha Juma,0755123456,Wateja\nJuma Ally,0712345678,Wateja\n","text/csv;charset=utf-8")}
 function backupData(){save();downloadFile("my-bulk-sms-backup.json",JSON.stringify({contacts,history:historyItems,sim:$("simChoice").value},null,2),"application/json")}
-$("restoreFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.contacts))throw Error();if(!confirm("Kurejesha nakala kutabadilisha orodha na historia iliyopo. Endelea?"))return;contacts=d.contacts;historyItems=Array.isArray(d.history)?d.history:[];if(d.sim)$("simChoice").value=d.sim;selected.clear();save();render();toast("Nakala imerejeshwa.")}catch(err){toast("Faili la nakala si sahihi.")}e.target.value=""});
+$("restoreFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.contacts))throw Error();if(!confirm("Kurejesha nakala kutabadilisha orodha na historia iliyopo. Endelea?"))return;contacts=d.contacts;historyItems=Array.isArray(d.history)?d.history:[];if(d.sim)$("simChoice").value=d.sim;selected.clear();save();if(currentUser)await syncContactsToCloud();render();toast("Nakala imerejeshwa.")}catch(err){toast("Faili la nakala si sahihi.")}e.target.value=""});
 function makeMessage(c){return $("messageText").value.replaceAll("{Jina}",c.name).replaceAll("{Namba}",c.phone).replaceAll("{Taarifa1}",$("extra1").value).replaceAll("{Taarifa2}",$("extra2").value)}
 function previewMessage(){const c=contacts.find(x=>selected.has(x.id));if(!c){toast("Chagua angalau mtu mmoja kwanza.");return}const box=$("previewBox");box.style.display="block";box.textContent="Mfano kwa "+c.name+":\n\n"+makeMessage(c)}
 function startSending(){const msg=$("messageText").value.trim(),recipients=contacts.filter(c=>selected.has(c.id));if(!msg){toast("Andika ujumbe kwanza.");return}if(!recipients.length){toast("Chagua angalau mpokeaji mmoja.");return}if(!confirm(`Utaandaa SMS kwa watu ${recipients.length}, mmoja baada ya mwingine. Uendelee?`))return;queue=recipients;queueIndex=0;$("sendCard").style.display="block";updateQueue();$("sendCard").scrollIntoView({behavior:"smooth"})}
 function updateQueue(){$("sendProgress").textContent=queue.length?`Mpokeaji ${Math.min(queueIndex+1,queue.length)} kati ya ${queue.length}: ${queue[Math.min(queueIndex,queue.length-1)].name}`:"Hakuna ujumbe kwenye foleni.";$("openNextBtn").disabled=queueIndex>=queue.length}
-function openNext(){if(queueIndex>=queue.length){toast("Umemaliza kuandaa ujumbe wote.");return}const c=queue[queueIndex],body=makeMessage(c);historyItems.unshift({date:new Date().toLocaleString("sw-TZ"),name:c.name,phone:c.phone,message:body,status:"SMS composer imefunguliwa"});historyItems=historyItems.slice(0,500);save();const href="sms:"+encodeURIComponent(c.phone)+"?body="+encodeURIComponent(body);queueIndex++;updateQueue();window.location.href=href}
+async function openNext(){if(queueIndex>=queue.length){toast("Umemaliza kuandaa ujumbe wote.");return}const c=queue[queueIndex],body=makeMessage(c),item={id:makeId(),date:new Date().toLocaleString("sw-TZ"),name:c.name,phone:c.phone,message:body,status:"SMS composer imefunguliwa"};historyItems.unshift(item);historyItems=historyItems.slice(0,500);save();if(currentUser)await cloudInsertHistory(item);const href="sms:"+encodeURIComponent(c.phone)+"?body="+encodeURIComponent(body);queueIndex++;updateQueue();window.location.href=href}
 function stopSending(){queue=[];queueIndex=0;$("sendCard").style.display="none";toast("Mchakato umesitishwa.")}
 function renderHistory(){$("historyCount").textContent=historyItems.length;const box=$("historyList");if(!historyItems.length){box.innerHTML='<div class="empty">Bado hakuna historia.</div>';return}box.innerHTML=historyItems.slice(0,100).map(h=>`<div class="contact"><div class="details"><strong>${esc(h.name)} • ${esc(h.phone)}</strong><small>${esc(h.date)}<br>${esc(h.message).slice(0,150)}<br><span class="pill">${esc(h.status)}</span></small></div></div>`).join("")}
-function exportHistory(){const rows=[["Tarehe","Jina","Namba","Ujumbe","Hali"],...historyItems.map(h=>[h.date,h.name,h.phone,h.message,h.status])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");downloadFile("historia-my-bulk-sms.csv","\uFEFF"+csv,"text/csv;charset=utf-8")}
-function clearHistory(){if(!historyItems.length)return;if(!confirm("Futa historia yote?"))return;historyItems=[];save();render();toast("Historia imefutwa.")}
+function exportHistory(){const rows=[["Tarehe","Jina","Namba","Ujumbe","Hali"],...historyItems.map(h=>[h.date,h.name,h.phone,h.message,h.status])],csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");downloadFile("historia-my-bulk-sms.csv","\uFEFF"+csv,"text/csv;charset=utf-8")}
+async function clearHistory(){if(!historyItems.length)return;if(!confirm("Futa historia yote?"))return;historyItems=[];save();if(currentUser){const {error}=await db.from("sms_history").delete().eq("user_id",currentUser.id);if(error)toast("Historia imefutwa kwenye simu; cloud haijasawazishwa: "+error.message)}render();toast("Historia imefutwa.")}
+async function cloudUpsertContact(c){if(!currentUser)return;const row={user_id:currentUser.id,contact_key:String(c.id),contact_name:c.name,phone_number:c.phone,contact_group:c.group||"Wengine",updated_at:new Date().toISOString()};const {error}=await db.from("sms_contacts").upsert(row,{onConflict:"user_id,contact_key"});if(error)toast("Namba imehifadhiwa kwenye simu lakini cloud imeshindwa: "+error.message)}
+async function cloudDeleteContact(c){if(!currentUser)return;const {error}=await db.from("sms_contacts").delete().eq("user_id",currentUser.id).eq("contact_key",String(c.id));if(error)toast("Imeshindwa kufuta namba kwenye cloud: "+error.message)}
+async function syncContactsToCloud(){if(!currentUser)return;const rows=contacts.map(c=>({user_id:currentUser.id,contact_key:String(c.id),contact_name:c.name,phone_number:c.phone,contact_group:c.group||"Wengine",updated_at:new Date().toISOString()}));if(rows.length){const {error}=await db.from("sms_contacts").upsert(rows,{onConflict:"user_id,contact_key"});if(error)throw error}}
+async function cloudInsertHistory(h){if(!currentUser)return;const row={id:h.id,user_id:currentUser.id,recipient_name:h.name,phone_number:h.phone,message_text:h.message,send_status:"composer_opened",sim_used:$("simChoice").value,delivery_status:"not_confirmed",sent_at:null};const {error}=await db.from("sms_history").insert(row);if(error)toast("Historia imehifadhiwa kwenye simu; cloud imeshindwa: "+error.message)}
+async function syncFromCloud(){if(!currentUser||syncBusy)return;syncBusy=true;toast("Inasawazisha taarifa...");try{
+ const [cr,hr]=await Promise.all([db.from("sms_contacts").select("contact_key,contact_name,phone_number,contact_group").eq("user_id",currentUser.id),db.from("sms_history").select("id,recipient_name,phone_number,message_text,send_status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(500)]);
+ if(cr.error)throw cr.error;if(hr.error)throw hr.error;
+ const cloudContacts=(cr.data||[]).map(r=>({id:String(r.contact_key),name:r.contact_name,phone:r.phone_number,group:r.contact_group||"Wengine"}));
+ if(cloudContacts.length){const byPhone=new Map(contacts.map(c=>[c.phone,c]));for(const c of cloudContacts)byPhone.set(c.phone,c);contacts=[...byPhone.values()]}if(contacts.length){await syncContactsToCloud()}
+ const byId=new Map(historyItems.filter(h=>h.id).map(h=>[h.id,h]));for(const r of (hr.data||[])){if(!byId.has(r.id))byId.set(r.id,{id:r.id,date:r.created_at?new Date(r.created_at).toLocaleString("sw-TZ"):"",name:r.recipient_name,phone:r.phone_number,message:r.message_text,status:r.send_status==="composer_opened"?"SMS composer imefunguliwa":r.send_status||"Historia"})}
+ historyItems=[...byId.values()].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,500);save();render();toast("Usawazishaji umekamilika.")
+ }catch(e){toast("Usawazishaji umeshindwa: "+(e.message||"Angalia mtandao na mipangilio ya Supabase."))}finally{syncBusy=false}}
+function setAuthUI(user){currentUser=user;$("authForms").style.display=user?"none":"block";$("signedInControls").style.display=user?"block":"none";$("authStatus").textContent=user?"Umeingia kama: "+user.email+" • Akaunti yako inatumika kuhifadhi taarifa.":"Hujaingia. Ingia au jisajili ili kuhifadhi mawasiliano na historia kwenye akaunti yako."}
+async function signIn(){const email=$("email").value.trim(),password=$("password").value;if(!email||!password){toast("Jaza barua pepe na nenosiri.");return}const b=$("signInBtn");b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;setAuthUI(data.user);await syncFromCloud()}catch(e){toast("Imeshindikana kuingia: "+e.message)}finally{b.disabled=false}}
+async function signUp(){const email=$("email").value.trim(),password=$("password").value;if(!email||!password){toast("Jaza barua pepe na nenosiri.");return}if(password.length<6){toast("Nenosiri liwe na angalau herufi/namba 6.");return}const b=$("signUpBtn");b.disabled=true;try{const {data,error}=await db.auth.signUp({email,password});if(error)throw error;if(data.session){setAuthUI(data.user);await syncFromCloud()}else{toast("Usajili umefanyika. Angalia barua pepe yako kuthibitisha akaunti, kisha ingia.")}}catch(e){toast("Usajili umeshindwa: "+e.message)}finally{b.disabled=false}}
+async function signOut(){const {error}=await db.auth.signOut();if(error){toast("Imeshindikana kutoka: "+error.message);return}setAuthUI(null);toast("Umetoka kwenye akaunti. Taarifa za kifaa zimebaki kwenye simu hii.")}
+$("signInBtn").addEventListener("click",signIn);$("signUpBtn").addEventListener("click",signUp);$("signOutBtn").addEventListener("click",signOut);$("syncBtn").addEventListener("click",syncFromCloud);
+db.auth.getSession().then(async({data,error})=>{if(error){toast(error.message);return}if(data.session){setAuthUI(data.session.user);await syncFromCloud()}else setAuthUI(null)});
+db.auth.onAuthStateChange((_event,session)=>{if(session&&(!currentUser||currentUser.id!==session.user.id)){setAuthUI(session.user);setTimeout(syncFromCloud,0)}else if(!session&&currentUser)setAuthUI(null)});
 load();render();
 </script>
-</body>
-</html>
+</body></html>

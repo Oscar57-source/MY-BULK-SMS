@@ -1,5 +1,5 @@
 
-name: Build MY BULK SMS Android APK
+name: Build MY BULK SMS APK
 
 on:
   workflow_dispatch:
@@ -9,24 +9,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
-name: Build MY BULK SMS Android APK
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -37,17 +23,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Prepare app
+      - name: Prepare web app
         run: |
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core@6 @capacitor/android@6
-          npm install --save-dev @capacitor/cli@6
 
-      - name: Configure Android
+      - name: Install Capacitor
         run: |
-          npx cap init "MY BULK SMS" "com.mybulksms.app" --web-dir www
+          npm install --save-exact @capacitor/core@6 @capacitor/android@6
+          npm install --save-dev --save-exact @capacitor/cli@6
+
+      - name: Create Android project
+        run: |
           npx cap add android
           npx cap sync android
 
@@ -58,37 +46,6 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: MY-BULK-SMS-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Create Capacitor Android project
-        run: |
-          npm init -y
-          npm install --save-exact @capacitor/core@6 @capacitor/android@6
-          npm install --save-dev --save-exact @capacitor/cli@6
-          npx cap init "MY BULK SMS" "com.mybulksms.app" --web-dir .
-          npx cap add android
-          npx cap sync android
-
-      - name: Build APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Save APK
         uses: actions/upload-artifact@v4
         with:
           name: MY-BULK-SMS-APK

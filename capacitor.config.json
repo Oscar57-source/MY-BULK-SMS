@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.mybulksms.app",
+  "appName": "MY BULK SMS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
